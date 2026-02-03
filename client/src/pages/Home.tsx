@@ -1,0 +1,197 @@
+import { useState } from "react";
+import { useGenerateRecipe, useSaveRecipe } from "@/hooks/use-recipes";
+import { RecipeCard } from "@/components/RecipeCard";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { motion, AnimatePresence } from "framer-motion";
+import { Loader2, Sparkles, Plus, X } from "lucide-react";
+import { type InsertRecipe } from "@shared/routes";
+
+export default function Home() {
+  const [ingredients, setIngredients] = useState<string[]>([]);
+  const [inputValue, setInputValue] = useState("");
+  const [mealType, setMealType] = useState<string>("dinner");
+  
+  const generate = useGenerateRecipe();
+  const save = useSaveRecipe();
+  const [generatedRecipe, setGeneratedRecipe] = useState<InsertRecipe | null>(null);
+
+  const handleAddIngredient = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (inputValue.trim()) {
+      setIngredients([...ingredients, inputValue.trim()]);
+      setInputValue("");
+    }
+  };
+
+  const removeIngredient = (index: number) => {
+    setIngredients(ingredients.filter((_, i) => i !== index));
+  };
+
+  const handleGenerate = () => {
+    if (ingredients.length === 0) return;
+    setGeneratedRecipe(null);
+    generate.mutate(
+      { ingredients, mealType: mealType as any },
+      {
+        onSuccess: (data) => {
+          setGeneratedRecipe(data);
+        }
+      }
+    );
+  };
+
+  const handleSave = () => {
+    if (!generatedRecipe) return;
+    save.mutate(generatedRecipe, {
+      onSuccess: () => {
+        setGeneratedRecipe(null);
+        setIngredients([]);
+      }
+    });
+  };
+
+  return (
+    <div className="container mx-auto px-4 py-8 md:py-12 max-w-6xl">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        
+        {/* Left Column: Order Pad */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="bg-white rounded-lg shadow-xl border-t-8 border-primary p-6 sm:p-8 relative overflow-hidden">
+            {/* Background Lines Effect */}
+            <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(0deg,transparent_23px,#000_24px)] bg-[length:100%_24px]" />
+            
+            <div className="relative z-10">
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-display font-bold text-primary mb-2">Order Pad</h2>
+                <p className="text-muted-foreground font-serif italic">What's in your pantry?</p>
+              </div>
+
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="ingredient" className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Add Ingredient</Label>
+                  <form onSubmit={handleAddIngredient} className="flex gap-2">
+                    <Input
+                      id="ingredient"
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
+                      placeholder="e.g. Chicken breast, Rice..."
+                      className="font-serif text-lg bg-background border-2 focus-visible:ring-primary/20"
+                    />
+                    <Button type="submit" size="icon" className="bg-primary shrink-0 hover:bg-primary/90">
+                      <Plus className="w-5 h-5" />
+                    </Button>
+                  </form>
+                </div>
+
+                {ingredients.length > 0 && (
+                  <div className="space-y-2">
+                    <Label className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Current Items</Label>
+                    <div className="flex flex-wrap gap-2 min-h-[100px] p-4 bg-muted/30 rounded-lg border-2 border-dashed border-muted">
+                      {ingredients.map((ing, i) => (
+                        <motion.span
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          key={i}
+                          className="inline-flex items-center gap-1 pl-3 pr-1 py-1 rounded-full bg-white border border-primary/20 text-primary font-medium text-sm shadow-sm group"
+                        >
+                          {ing}
+                          <button
+                            onClick={() => removeIngredient(i)}
+                            className="p-1 hover:bg-destructive hover:text-white rounded-full transition-colors ml-1"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </motion.span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <Label className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Meal Type</Label>
+                  <Select value={mealType} onValueChange={setMealType}>
+                    <SelectTrigger className="font-serif text-lg bg-background border-2">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="breakfast">Breakfast</SelectItem>
+                      <SelectItem value="lunch">Lunch</SelectItem>
+                      <SelectItem value="dinner">Dinner</SelectItem>
+                      <SelectItem value="snack">Snack</SelectItem>
+                      <SelectItem value="dessert">Dessert</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Button
+                  onClick={handleGenerate}
+                  disabled={ingredients.length === 0 || generate.isPending}
+                  className="w-full h-14 text-lg font-bold uppercase tracking-widest bg-secondary hover:bg-secondary/90 text-white shadow-lg shadow-secondary/25 hover:shadow-xl transition-all hover:-translate-y-1"
+                >
+                  {generate.isPending ? (
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="animate-spin" /> Cooking...
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <Sparkles className="w-5 h-5 text-accent" /> Cook Something Up
+                    </span>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Result */}
+        <div className="lg:col-span-7">
+          <AnimatePresence mode="wait">
+            {generatedRecipe ? (
+              <RecipeCard 
+                key="result"
+                recipe={generatedRecipe} 
+                variant="preview"
+                onSave={handleSave}
+                isSaving={save.isPending}
+              />
+            ) : generate.isPending ? (
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="h-full min-h-[500px] flex flex-col items-center justify-center text-center p-8 border-4 border-dashed border-border rounded-xl bg-white/50"
+              >
+                <div className="relative">
+                  <ChefHat className="w-24 h-24 text-primary animate-bounce" strokeWidth={1.5} />
+                  <div className="absolute -top-2 -right-2">
+                    <Sparkles className="w-8 h-8 text-accent animate-pulse" />
+                  </div>
+                </div>
+                <h3 className="mt-6 text-2xl font-bold font-display text-primary">Chef is working on it...</h3>
+                <p className="text-muted-foreground mt-2 font-serif italic max-w-xs">Creating a delicious recipe from your ingredients.</p>
+              </motion.div>
+            ) : (
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="h-full min-h-[500px] flex flex-col items-center justify-center text-center p-8 border-4 border-dashed border-border rounded-xl bg-white/50"
+              >
+                <div className="w-24 h-24 rounded-full bg-border/50 flex items-center justify-center mb-6">
+                  <UtensilsCrossed className="w-10 h-10 text-muted-foreground" />
+                </div>
+                <h3 className="text-2xl font-bold font-display text-muted-foreground">Todays Special</h3>
+                <p className="text-muted-foreground/80 mt-2 font-serif italic max-w-xs">
+                  Enter your ingredients on the left to see what the chef recommends!
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+      </div>
+    </div>
+  );
+}
