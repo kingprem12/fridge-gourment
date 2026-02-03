@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Sparkles, Plus, X } from "lucide-react";
+import { Loader2, Sparkles, Plus, X, UtensilsCrossed, ChefHat } from "lucide-react";
 import { type InsertRecipe } from "@shared/routes";
 
 export default function Home() {
