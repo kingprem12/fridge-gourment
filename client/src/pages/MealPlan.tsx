@@ -16,21 +16,35 @@ export default function MealPlan() {
   const [fitnessGoal, setFitnessGoal] = useState("Maintenance");
   const [budgetRange, setBudgetRange] = useState("Moderate");
   const [plan, setPlan] = useState<any[] | null>(null);
+  const [grocerySuggestions, setGrocerySuggestions] = useState<any[] | null>(null);
   const { toast } = useToast();
 
   const generate = useMutation({
     mutationFn: async (data: any) => {
-      const res = await fetch("/api/meal-plans/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      if (!res.ok) throw new Error("Failed to generate meal plan");
-      return res.json();
+      const [planRes, groceryRes] = await Promise.all([
+        fetch("/api/meal-plans/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        }),
+        fetch("/api/meal-plans/suggest-grocery", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        })
+      ]);
+
+      if (!planRes.ok || !groceryRes.ok) throw new Error("Failed to generate complete plan");
+      
+      return {
+        plan: await planRes.json(),
+        suggestions: (await groceryRes.json()).suggestions
+      };
     },
     onSuccess: (data) => {
-      setPlan(data);
-      toast({ title: "Menu Ready!", description: "Your 7-day meal plan has been served." });
+      setPlan(data.plan);
+      setGrocerySuggestions(data.suggestions);
+      toast({ title: "Menu Ready!", description: "Your 7-day meal plan and grocery list have been served." });
     },
     onError: (error) => {
       toast({ title: "Kitchen Error", description: error.message, variant: "destructive" });
@@ -124,11 +138,41 @@ export default function MealPlan() {
           </div>
         </div>
 
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-8 space-y-8">
           <AnimatePresence mode="wait">
             {plan ? (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid gap-4">
-                {plan.map((day: any, i: number) => (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
+                {grocerySuggestions && (
+                  <Card className="bg-primary/5 border-2 border-primary border-dashed overflow-visible">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-2xl font-display text-primary flex items-center gap-2">
+                        <Sparkles className="w-6 h-6" />
+                        Smart Stock-Up
+                      </CardTitle>
+                      <p className="text-muted-foreground font-serif italic text-sm">Maximize your pantry's potential with these 3 essentials</p>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {grocerySuggestions.map((item: any, idx: number) => (
+                          <div key={idx} className="bg-white p-4 rounded-lg shadow-sm border border-primary/10">
+                            <h4 className="font-bold text-primary mb-1">{item.item}</h4>
+                            <p className="text-xs text-muted-foreground mb-2 leading-relaxed">{item.reason}</p>
+                            <div className="flex flex-wrap gap-1">
+                              {item.dishes.map((dish: string, dIdx: number) => (
+                                <span key={dIdx} className="text-[10px] bg-accent/10 text-accent-foreground px-1.5 py-0.5 rounded">
+                                  {dish}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                <div className="grid gap-4">
+                  {plan.map((day: any, i: number) => (
                   <Card key={i} className="bg-white border-2 border-primary/10 shadow-md hover-elevate overflow-visible">
                     <CardHeader className="bg-primary/5 pb-2">
                       <CardTitle className="flex justify-between items-center text-xl font-display">

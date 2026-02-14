@@ -161,5 +161,43 @@ Do not include markdown formatting, just raw JSON.`;
     }
   });
 
+  // Suggest Grocery Items for Variety
+  app.post("/api/meal-plans/suggest-grocery", async (req, res) => {
+    try {
+      const { ingredients, budgetRange, fitnessGoal } = req.body;
+
+      const prompt = `You are a smart meal planning AI.
+      User has: ${ingredients.join(", ")}
+      Budget: ${budgetRange}
+      Goal: ${fitnessGoal}
+
+      Suggest:
+      1. 3 must-buy ingredients to maximize variety with minimal cost.
+      2. Why they increase variety.
+      3. 3 dishes possible after buying them.
+
+      Return JSON:
+      {
+        "suggestions": [
+          { "item": "Ingredient Name", "reason": "Why it helps", "dishes": ["Dish 1", "Dish 2"] }
+        ]
+      }`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-5.1",
+        messages: [{ role: "user", content: prompt }],
+        response_format: { type: "json_object" },
+      });
+
+      const content = response.choices[0].message.content;
+      if (!content) throw new Error("Failed to generate suggestions");
+      
+      res.json(JSON.parse(content));
+    } catch (err) {
+      console.error("Grocery suggestion error:", err);
+      res.status(500).json({ message: "Failed to generate grocery suggestions" });
+    }
+  });
+
   return httpServer;
 }
