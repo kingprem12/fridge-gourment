@@ -191,8 +191,9 @@ export default function MealPlan() {
                     </CardContent>
                   </Card>
                 ))}
-              </motion.div>
-            ) : (
+              </div>
+            </motion.div>
+          ) : (
               <div className="h-full min-h-[400px] flex flex-col items-center justify-center border-4 border-dashed rounded-xl bg-white/50 text-center p-8">
                 <Calendar className="w-16 h-16 text-muted-foreground mb-4 opacity-20" />
                 <h3 className="text-2xl font-bold font-display text-muted-foreground">Weekly Menu Pending</h3>
