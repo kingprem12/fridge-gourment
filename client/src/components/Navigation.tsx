@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { ChefHat, UtensilsCrossed } from "lucide-react";
+import { ChefHat, UtensilsCrossed, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Navigation() {
