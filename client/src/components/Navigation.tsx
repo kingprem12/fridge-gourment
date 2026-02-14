@@ -27,6 +27,10 @@ export function Navigation() {
             <ChefHat className="w-4 h-4 mr-2" />
             Generator
           </NavLink>
+          <NavLink href="/meal-plan" active={location === "/meal-plan"}>
+            <Calendar className="w-4 h-4 mr-2" />
+            Meal Plan
+          </NavLink>
           <NavLink href="/menu" active={location === "/menu"}>
             <UtensilsCrossed className="w-4 h-4 mr-2" />
             My Menu

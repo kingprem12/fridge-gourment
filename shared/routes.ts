@@ -68,6 +68,19 @@ export const api = {
         404: errorSchemas.notFound,
       },
     },
+    generatePlan: {
+      method: 'POST' as const,
+      path: '/api/meal-plans/generate',
+      input: z.object({
+        ingredients: z.array(z.string()),
+        fitnessGoal: z.string(),
+        budgetRange: z.string(),
+      }),
+      responses: {
+        200: z.any(), // Array of 7 days
+        400: errorSchemas.validation,
+      },
+    },
   },
 };
 

@@ -1,4 +1,5 @@
-import { pgTable, text, serial, integer, boolean, jsonb } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { pgTable, text, serial, integer, boolean, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -21,6 +22,28 @@ export const insertRecipeSchema = createInsertSchema(recipes).omit({ id: true })
 export type Recipe = typeof recipes.$inferSelect;
 export type InsertRecipe = z.infer<typeof insertRecipeSchema>;
 
+export const mealPlans = pgTable("meal_plans", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  goal: text("goal").notNull(),
+  budget: text("budget").notNull(),
+  plan: jsonb("plan").notNull(), // Array of 7 days
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertMealPlanSchema = createInsertSchema(mealPlans).omit({ id: true, createdAt: true });
+
+export type MealPlan = typeof mealPlans.$inferSelect;
+export type InsertMealPlan = z.infer<typeof insertMealPlanSchema>;
+
+export const generateMealPlanSchema = z.object({
+  ingredients: z.array(z.string()).min(1),
+  fitnessGoal: z.string(),
+  budgetRange: z.string(),
+});
+
+export type GenerateMealPlanRequest = z.infer<typeof generateMealPlanSchema>;
+
 export const generateRecipeSchema = z.object({
   ingredients: z.array(z.string()).min(1, "At least one ingredient is required"),
   mealType: z.enum(["breakfast", "lunch", "dinner", "snack", "dessert"]).optional(),
@@ -33,3 +56,4 @@ export const generateRecipeSchema = z.object({
 });
 
 export type GenerateRecipeRequest = z.infer<typeof generateRecipeSchema>;
+

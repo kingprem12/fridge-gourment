@@ -122,10 +122,43 @@ Do not include markdown formatting, just raw JSON.`;
     }
   });
 
-  // Delete Recipe
-  app.delete(api.recipes.delete.path, async (req, res) => {
-    await storage.deleteRecipe(Number(req.params.id));
-    res.status(204).send();
+  // Generate 7-Day Meal Plan
+  app.post("/api/meal-plans/generate", async (req, res) => {
+    try {
+      const { ingredients, fitnessGoal, budgetRange } = req.body;
+
+      const prompt = `You are a smart meal planning AI.
+      User ingredients: ${ingredients.join(", ")}
+      User goal: ${fitnessGoal}
+      Budget level: ${budgetRange}
+
+      Generate a 7-day meal plan. Return a JSON array with 7 objects, one for each day.
+      Each object must include:
+      {
+        "day": 1,
+        "dishName": "Dish Name",
+        "description": "Short description",
+        "prepTime": "Prep time (e.g. 20 mins)",
+        "calories": 500,
+        "why": "Why it fits the goal"
+      }
+      Keep meals realistic and ingredient-efficient. Do not include markdown formatting.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-5.1",
+        messages: [{ role: "user", content: prompt }],
+        response_format: { type: "json_object" },
+      });
+
+      const content = response.choices[0].message.content;
+      if (!content) throw new Error("Failed to generate plan");
+      
+      const parsed = JSON.parse(content);
+      res.json(parsed.plan || parsed.days || parsed);
+    } catch (err) {
+      console.error("Meal plan error:", err);
+      res.status(500).json({ message: "Failed to generate meal plan" });
+    }
   });
 
   return httpServer;
