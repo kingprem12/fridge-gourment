@@ -16,25 +16,50 @@ export async function registerRoutes(
   // Generate Recipe
   app.post(api.recipes.generate.path, async (req, res) => {
     try {
-      const { ingredients, mealType, dietaryRestrictions } = api.recipes.generate.input.parse(req.body);
+      const { 
+        ingredients, 
+        mealType, 
+        dietaryRestrictions,
+        dietType,
+        allergies,
+        fitnessGoal,
+        skillLevel,
+        tastePreference
+      } = api.recipes.generate.input.parse(req.body);
 
-      const prompt = `You are a creative chef in a classic retro diner.
-      Create a recipe using these ingredients: ${ingredients.join(", ")}.
-      ${mealType ? `Meal Type: ${mealType}` : ""}
-      ${dietaryRestrictions ? `Dietary Restrictions: ${dietaryRestrictions.join(", ")}` : ""}
+      const prompt = `You are Fridge Gourmet AI.
 
-      Return a JSON object with this structure:
-      {
-        "title": "Recipe Title",
-        "description": "A brief appetizing description",
-        "ingredients": ["ingredient 1", "ingredient 2"],
-        "instructions": ["step 1", "step 2"],
-        "tags": ["tag1", "tag2"],
-        "cookingTime": 30, // integer minutes
-        "difficulty": "Easy", // Easy, Medium, or Hard
-        "calories": 500 // integer estimate
-      }
-      Do not include markdown formatting, just raw JSON.`;
+User Profile:
+- Diet: ${dietType || "None specific"}
+- Allergies: ${allergies?.join(", ") || "None"}
+- Fitness Goal: ${fitnessGoal || "None specific"}
+- Skill Level: ${skillLevel || "Intermediate"}
+- Taste Preference: ${tastePreference || "Balanced"}
+${dietaryRestrictions ? `- Other Restrictions: ${dietaryRestrictions.join(", ")}` : ""}
+
+Available Ingredients:
+${ingredients.join(", ")}
+${mealType ? `\nMeal Type: ${mealType}` : ""}
+
+Create ONE optimized dish that:
+- Respects dietary restrictions
+- Avoids allergens
+- Matches fitness goal
+- Adjusts complexity based on skill level
+- Aligns with taste preference
+
+Return a JSON object with this structure:
+{
+  "title": "Recipe Title",
+  "description": "A brief appetizing description explaining how it fits the user profile",
+  "ingredients": ["ingredient 1", "ingredient 2"],
+  "instructions": ["step 1", "step 2"],
+  "tags": ["tag1", "tag2"],
+  "cookingTime": 30, // integer minutes
+  "difficulty": "${skillLevel || "Medium"}", // Easy, Medium, or Hard
+  "calories": 500 // integer estimate
+}
+Do not include markdown formatting, just raw JSON.`;
 
       const response = await openai.chat.completions.create({
         model: "gpt-5.1",

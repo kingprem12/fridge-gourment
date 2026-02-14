@@ -25,6 +25,11 @@ export const generateRecipeSchema = z.object({
   ingredients: z.array(z.string()).min(1, "At least one ingredient is required"),
   mealType: z.enum(["breakfast", "lunch", "dinner", "snack", "dessert"]).optional(),
   dietaryRestrictions: z.array(z.string()).optional(),
+  dietType: z.string().optional(),
+  allergies: z.array(z.string()).optional(),
+  fitnessGoal: z.string().optional(),
+  skillLevel: z.string().optional(),
+  tastePreference: z.string().optional(),
 });
 
 export type GenerateRecipeRequest = z.infer<typeof generateRecipeSchema>;

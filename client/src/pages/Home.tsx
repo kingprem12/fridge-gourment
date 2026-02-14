@@ -13,6 +13,11 @@ export default function Home() {
   const [ingredients, setIngredients] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [mealType, setMealType] = useState<string>("dinner");
+  const [dietType, setDietType] = useState<string>("");
+  const [fitnessGoal, setFitnessGoal] = useState<string>("");
+  const [skillLevel, setSkillLevel] = useState<string>("Intermediate");
+  const [tastePreference, setTastePreference] = useState<string>("");
+  const [allergiesInput, setAllergiesInput] = useState<string>("");
   
   const generate = useGenerateRecipe();
   const save = useSaveRecipe();
@@ -33,8 +38,22 @@ export default function Home() {
   const handleGenerate = () => {
     if (ingredients.length === 0) return;
     setGeneratedRecipe(null);
+    
+    const allergies = allergiesInput
+      .split(",")
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
+
     generate.mutate(
-      { ingredients, mealType: mealType as any },
+      { 
+        ingredients, 
+        mealType: mealType as any,
+        dietType: dietType || undefined,
+        fitnessGoal: fitnessGoal || undefined,
+        skillLevel: skillLevel || undefined,
+        tastePreference: tastePreference || undefined,
+        allergies: allergies.length > 0 ? allergies : undefined,
+      },
       {
         onSuccess: (data) => {
           setGeneratedRecipe(data);
@@ -110,20 +129,88 @@ export default function Home() {
                   </div>
                 )}
 
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Meal Type</Label>
+                    <Select value={mealType} onValueChange={setMealType}>
+                      <SelectTrigger className="font-serif text-lg bg-background border-2">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="breakfast">Breakfast</SelectItem>
+                        <SelectItem value="lunch">Lunch</SelectItem>
+                        <SelectItem value="dinner">Dinner</SelectItem>
+                        <SelectItem value="snack">Snack</SelectItem>
+                        <SelectItem value="dessert">Dessert</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Skill Level</Label>
+                    <Select value={skillLevel} onValueChange={setSkillLevel}>
+                      <SelectTrigger className="font-serif text-lg bg-background border-2">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Beginner">Beginner</SelectItem>
+                        <SelectItem value="Intermediate">Intermediate</SelectItem>
+                        <SelectItem value="Advanced">Advanced</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
                 <div className="space-y-2">
-                  <Label className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Meal Type</Label>
-                  <Select value={mealType} onValueChange={setMealType}>
+                  <Label className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Diet Preference</Label>
+                  <Select value={dietType} onValueChange={setDietType}>
                     <SelectTrigger className="font-serif text-lg bg-background border-2">
-                      <SelectValue />
+                      <SelectValue placeholder="Any Diet" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="breakfast">Breakfast</SelectItem>
-                      <SelectItem value="lunch">Lunch</SelectItem>
-                      <SelectItem value="dinner">Dinner</SelectItem>
-                      <SelectItem value="snack">Snack</SelectItem>
-                      <SelectItem value="dessert">Dessert</SelectItem>
+                      <SelectItem value="Any">Any Diet</SelectItem>
+                      <SelectItem value="Vegetarian">Vegetarian</SelectItem>
+                      <SelectItem value="Vegan">Vegan</SelectItem>
+                      <SelectItem value="Keto">Keto</SelectItem>
+                      <SelectItem value="Paleo">Paleo</SelectItem>
+                      <SelectItem value="Gluten-Free">Gluten-Free</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Fitness Goal</Label>
+                  <Select value={fitnessGoal} onValueChange={setFitnessGoal}>
+                    <SelectTrigger className="font-serif text-lg bg-background border-2">
+                      <SelectValue placeholder="No Specific Goal" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="None">No Specific Goal</SelectItem>
+                      <SelectItem value="Weight Loss">Weight Loss</SelectItem>
+                      <SelectItem value="Muscle Gain">Muscle Gain</SelectItem>
+                      <SelectItem value="Maintenance">Maintenance</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Taste Preference</Label>
+                  <Input 
+                    value={tastePreference}
+                    onChange={(e) => setTastePreference(e.target.value)}
+                    placeholder="e.g. Spicy, Savory, Sweet..."
+                    className="font-serif text-lg bg-background border-2"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Allergies</Label>
+                  <Input 
+                    value={allergiesInput}
+                    onChange={(e) => setAllergiesInput(e.target.value)}
+                    placeholder="e.g. Peanuts, Shellfish (comma separated)"
+                    className="font-serif text-lg bg-background border-2"
+                  />
                 </div>
 
                 <Button
