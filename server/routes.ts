@@ -232,7 +232,8 @@ Do not include markdown formatting, just raw JSON.`;
       const content = response.choices[0].message.content;
       if (!content) throw new Error("Failed to generate nutrition plan");
       
-      res.json(JSON.parse(content));
+      const nutritionData = JSON.parse(content);
+      res.json(nutritionData);
     } catch (err) {
       console.error("Nutrition error:", err);
       res.status(500).json({ message: "Failed to generate nutrition plan" });
