@@ -199,5 +199,45 @@ Do not include markdown formatting, just raw JSON.`;
     }
   });
 
+  // Sports Nutritionist Mode
+  app.post("/api/recipes/sports-nutrition", async (req, res) => {
+    try {
+      const { ingredients, goal, calorieTarget, proteinTarget } = req.body;
+
+      const prompt = `You are a certified sports nutritionist.
+      User has: ${ingredients.join(", ")}
+      User Goal: ${goal}
+      Calorie Target: ${calorieTarget}
+      Protein Target: ${proteinTarget}
+
+      Create ONE optimized high-performance dish.
+
+      Return JSON:
+      {
+        "title": "Dish Name",
+        "description": "Short description",
+        "macros": { "protein": "g", "carbs": "g", "fat": "g", "calories": "kcal" },
+        "whyItFits": "Reasoning based on goal",
+        "adjustmentTips": ["Tip 1", "Tip 2"],
+        "ingredients": ["item 1", "item 2"],
+        "instructions": ["step 1", "step 2"]
+      }`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-5.1",
+        messages: [{ role: "user", content: prompt }],
+        response_format: { type: "json_object" },
+      });
+
+      const content = response.choices[0].message.content;
+      if (!content) throw new Error("Failed to generate nutrition plan");
+      
+      res.json(JSON.parse(content));
+    } catch (err) {
+      console.error("Nutrition error:", err);
+      res.status(500).json({ message: "Failed to generate nutrition plan" });
+    }
+  });
+
   return httpServer;
 }
