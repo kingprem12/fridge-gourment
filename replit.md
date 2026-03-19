@@ -45,6 +45,15 @@ Preferred communication style: Simple, everyday language.
 - **Build**: `npm run build` runs a custom build script (`script/build.ts`) that uses Vite for the client and esbuild for the server, outputting to `dist/`
 - **Production**: `npm start` serves the built application from `dist/`
 
+### Authentication
+- **Session-based authentication** using Passport.js with Local Strategy
+- **Password hashing**: bcrypt with salt rounds of 12
+- **Session storage**: PostgreSQL via connect-pg-simple (auto-creates `session` table)
+- **Auth routes**: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/user`
+- **Protected routes**: All main app pages (`/`, `/menu`, `/meal-plan`) require authentication; unauthenticated users are redirected to `/login`
+- **Frontend auth hook**: `client/src/hooks/use-auth.ts` provides `user`, `isAuthenticated`, `login`, `register`, `logout` mutations
+- **Login/Register pages**: `client/src/pages/Login.tsx` and `client/src/pages/Register.tsx`
+
 ### Replit Integrations
 The `server/replit_integrations/` and `client/replit_integrations/` directories contain pre-built modules for:
 - **Chat**: Conversation storage and routes for AI chat functionality
