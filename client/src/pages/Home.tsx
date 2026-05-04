@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useGenerateRecipe, useSaveRecipe } from "@/hooks/use-recipes";
+import { useAuth } from "@/hooks/use-auth";
 import { RecipeCard } from "@/components/RecipeCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,16 +14,18 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
+  const { user } = useAuth();
+  
   const [ingredients, setIngredients] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [mealType, setMealType] = useState<string>("dinner");
-  const [dietType, setDietType] = useState<string>("");
-  const [fitnessGoal, setFitnessGoal] = useState<string>("");
+  const [dietType, setDietType] = useState<string>(user?.dietPreference || "");
+  const [fitnessGoal, setFitnessGoal] = useState<string>(user?.fitnessGoal || "");
   const [skillLevel, setSkillLevel] = useState<string>("Intermediate");
-  const [tastePreference, setTastePreference] = useState<string>("");
-  const [allergiesInput, setAllergiesInput] = useState<string>("");
+  const [tastePreference, setTastePreference] = useState<string>(user?.tastePreference || "");
+  const [allergiesInput, setAllergiesInput] = useState<string>((user?.allergies || []).join(", "));
   const [mode, setMode] = useState<"standard" | "sports">("standard");
-  const [sportsGoal, setSportsGoal] = useState("");
+  const [sportsGoal, setSportsGoal] = useState(user?.fitnessGoal || "");
   const [calories, setCalories] = useState("");
   const [protein, setProtein] = useState("");
   const [sportsRecipe, setSportsRecipe] = useState<any | null>(null);
@@ -114,8 +117,8 @@ export default function Home() {
             
             <div className="relative z-10">
               <div className="text-center mb-8">
-                <h2 className="text-3xl font-display font-bold text-primary mb-2">Order Pad</h2>
-                <p className="text-muted-foreground font-serif italic">What's in your pantry?</p>
+                <h2 className="text-3xl font-display font-medium text-stone-900 mb-2">Ingredients Pad</h2>
+                <p className="text-stone-500 font-light tracking-wide">What's in your fridge?</p>
               </div>
 
               <Tabs defaultValue="standard" onValueChange={(v) => setMode(v as any)}>

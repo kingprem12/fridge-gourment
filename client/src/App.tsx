@@ -7,6 +7,7 @@ import { Navigation } from "@/components/Navigation";
 import Home from "@/pages/Home";
 import Menu from "@/pages/Menu";
 import MealPlan from "@/pages/MealPlan";
+import Profile from "@/pages/Profile";
 import NotFound from "@/pages/not-found";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
@@ -58,6 +59,7 @@ function Router() {
               <Route path="/" component={() => <ProtectedRoute component={Home} />} />
               <Route path="/menu" component={() => <ProtectedRoute component={Menu} />} />
               <Route path="/meal-plan" component={() => <ProtectedRoute component={MealPlan} />} />
+              <Route path="/profile" component={() => <ProtectedRoute component={Profile} />} />
               <Route component={NotFound} />
             </Switch>
           </main>

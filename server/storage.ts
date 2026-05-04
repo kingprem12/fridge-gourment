@@ -12,11 +12,17 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUserProfile(userId: number, updates: Partial<InsertUser>): Promise<User>;
+  getRecipesByUserId(userId: number): Promise<Recipe[]>;
 }
 
 export class DatabaseStorage implements IStorage {
   async getRecipes(): Promise<Recipe[]> {
     return await db.select().from(recipes);
+  }
+
+  async getRecipesByUserId(userId: number): Promise<Recipe[]> {
+    return await db.select().from(recipes).where(eq(recipes.userId, userId));
   }
 
   async getRecipe(id: number): Promise<Recipe | undefined> {
@@ -60,6 +66,15 @@ export class DatabaseStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  async updateUserProfile(userId: number, updates: Partial<InsertUser>): Promise<User> {
+    const [updated] = await db
+      .update(users)
+      .set(updates)
+      .where(eq(users.id, userId))
+      .returning();
+    return updated;
   }
 }
 

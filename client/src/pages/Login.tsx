@@ -9,112 +9,113 @@ import { motion } from "framer-motion";
 
 export default function Login() {
   const { login } = useAuth();
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    login.mutate({ username, password });
+    login.mutate({ username: email, password });
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-primary rounded-full shadow-lg mb-4">
-              <ChefHat size={40} className="text-primary-foreground" strokeWidth={2} />
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl shadow-sm border border-stone-100 mb-6">
+              <ChefHat size={32} className="text-rose-500" strokeWidth={1.5} />
             </div>
-            <h1 className="text-5xl font-display text-primary">The Retro</h1>
-            <span className="font-script text-3xl text-accent-foreground">Kitchen</span>
-            <p className="text-muted-foreground font-serif italic mt-2">Welcome back, chef!</p>
+            <h1 className="text-4xl font-display font-medium text-stone-900 tracking-tight mb-2">
+              Fridge Gourmet <span className="text-emerald-500 font-light">AI</span>
+            </h1>
+            <p className="text-stone-500 text-sm font-light tracking-wide">
+              Log in to curate your culinary experience.
+            </p>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-xl border-t-8 border-primary p-8 relative overflow-hidden">
-            <div className="absolute inset-0 pointer-events-none opacity-[0.025] bg-[linear-gradient(0deg,transparent_23px,#000_24px)] bg-[length:100%_24px]" />
-            <div className="relative z-10">
-              <h2 className="text-2xl font-display font-bold text-primary text-center mb-6">Sign In</h2>
+          <div className="bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-stone-100 p-8 sm:p-10">
+            <h2 className="text-2xl font-medium text-stone-800 mb-8">Welcome back</h2>
 
-              {login.isError && (
-                <motion.div
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mb-4 p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-sm text-destructive text-center font-medium"
-                >
-                  {login.error?.message}
-                </motion.div>
-              )}
+            {login.isError && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="mb-6 p-4 bg-rose-50 border border-rose-100 rounded-2xl text-sm text-rose-600 font-medium flex items-center"
+              >
+                {login.error?.message}
+              </motion.div>
+            )}
 
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="space-y-1.5">
-                  <Label className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Username</Label>
-                  <Input
-                    value={username}
-                    onChange={e => setUsername(e.target.value)}
-                    placeholder="your_username"
-                    required
-                    autoComplete="username"
-                    className="h-12 font-serif text-base bg-background border-2 focus-visible:ring-primary/30"
-                    data-testid="input-username"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="font-bold uppercase tracking-wider text-xs text-muted-foreground">Password</Label>
-                  <div className="relative">
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={e => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      required
-                      autoComplete="current-password"
-                      className="h-12 font-serif text-base bg-background border-2 focus-visible:ring-primary/30 pr-12"
-                      data-testid="input-password"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
-                    >
-                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={login.isPending}
-                  className="w-full h-12 text-base font-bold uppercase tracking-widest bg-primary hover:bg-primary/90 shadow-md hover:shadow-lg transition-all"
-                  data-testid="button-login"
-                >
-                  {login.isPending ? (
-                    <span className="flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin" /> Signing in...
-                    </span>
-                  ) : "Sign In"}
-                </Button>
-              </form>
-
-              <div className="mt-6 text-center">
-                <p className="text-sm text-muted-foreground font-serif">
-                  New to the kitchen?{" "}
-                  <Link href="/register" className="text-primary font-bold hover:underline">
-                    Create an account
-                  </Link>
-                </p>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                  Email Address
+                </Label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="chef@example.com"
+                  required
+                  autoComplete="email"
+                  className="h-14 rounded-2xl bg-stone-50/50 border-stone-200 focus-visible:ring-emerald-500/20 focus-visible:border-emerald-500 transition-all px-4 text-stone-800 placeholder:text-stone-300"
+                  data-testid="input-email"
+                />
               </div>
+
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                  Password
+                </Label>
+                <div className="relative">
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    required
+                    autoComplete="current-password"
+                    className="h-14 rounded-2xl bg-stone-50/50 border-stone-200 focus-visible:ring-emerald-500/20 focus-visible:border-emerald-500 transition-all px-4 pr-12 text-stone-800 placeholder:text-stone-300"
+                    data-testid="input-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-200 rounded-full p-1"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={login.isPending}
+                className="w-full h-14 rounded-2xl text-sm font-medium bg-rose-500 hover:bg-rose-600 text-white shadow-[0_4px_14px_0_rgb(244,63,94,0.39)] hover:shadow-[0_6px_20px_rgba(244,63,94,0.23)] hover:-translate-y-0.5 transition-all duration-200"
+                data-testid="button-login"
+              >
+                {login.isPending ? (
+                  <span className="flex items-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin" /> Authenticating...
+                  </span>
+                ) : "Sign In"}
+              </Button>
+            </form>
+
+            <div className="mt-8 text-center">
+              <p className="text-sm text-stone-500">
+                Don't have an account?{" "}
+                <Link href="/register" className="text-emerald-600 font-medium hover:text-emerald-700 transition-colors">
+                  Create one now
+                </Link>
+              </p>
             </div>
           </div>
-
-          <p className="text-center text-xs text-muted-foreground mt-6 font-serif italic">
-            "Good food is the foundation of genuine happiness."
-          </p>
         </motion.div>
       </div>
     </div>

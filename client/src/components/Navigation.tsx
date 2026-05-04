@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function Navigation() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { user, logout } = useAuth();
 
   return (
@@ -23,12 +23,9 @@ export function Navigation() {
             <ChefHat size={28} strokeWidth={2.5} />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-primary leading-none">
-              The Retro
+            <h1 className="text-2xl font-display font-medium text-stone-900 tracking-tight leading-none">
+              Fridge Gourmet <span className="text-emerald-500 font-light text-xl">AI</span>
             </h1>
-            <span className="font-script text-xl text-accent-foreground transform -rotate-2 inline-block">
-              Kitchen
-            </span>
           </div>
         </Link>
 
@@ -67,6 +64,13 @@ export function Navigation() {
                   <p className="text-sm font-semibold text-primary truncate">{user.email}</p>
                 </div>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => setLocation("/profile")}
+                  className="cursor-pointer font-medium"
+                >
+                  <User className="w-4 h-4 mr-2" />
+                  Profile Preferences
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => logout.mutate()}
                   disabled={logout.isPending}

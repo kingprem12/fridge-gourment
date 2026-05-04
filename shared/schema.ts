@@ -8,6 +8,10 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
+  dietPreference: text("diet_preference"),
+  allergies: jsonb("allergies").$type<string[]>(),
+  fitnessGoal: text("fitness_goal"),
+  tastePreference: text("taste_preference"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -22,6 +26,7 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 
 export const recipes = pgTable("recipes", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
   title: text("title").notNull(),
   description: text("description").notNull(),
   ingredients: jsonb("ingredients").$type<string[]>().notNull(),

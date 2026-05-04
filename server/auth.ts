@@ -33,8 +33,12 @@ export function setupAuth(app: Express) {
   passport.use(
     new LocalStrategy(async (username, password, done) => {
       try {
-        const user = await storage.getUserByUsername(username);
-        if (!user) return done(null, false, { message: "Invalid username or password" });
+        let user = await storage.getUserByUsername(username);
+        if (!user) {
+          user = await storage.getUserByEmail(username);
+        }
+        
+        if (!user) return done(null, false, { message: "Invalid credentials" });
 
         const match = await bcrypt.compare(password, user.password);
         if (!match) return done(null, false, { message: "Invalid username or password" });
